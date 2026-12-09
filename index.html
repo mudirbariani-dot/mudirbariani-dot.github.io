@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health in the Community - Pi App</title>
+    <!-- Pi Network SDK -->
+    <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+    <style>
+        :root {
+            --pi-purple: #593B8B;
+            --pi-gold: #FBB03B;
+            --bg-light: #F4F6F9;
+            --text-dark: #2C3E50;
+            --white: #FFFFFF;
+            --teal: #16A085;
+            --whatsapp-green: #25D366;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header & Language Switcher */
+        header {
+            background: linear-gradient(135deg, var(--pi-purple), #3B2363);
+            color: var(--white);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 6px;
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.18);
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .lang-btn:hover {
+            background: var(--pi-gold);
+            color: #1E1332;
+            border-color: var(--pi-gold);
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+            color: var(--pi-gold);
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.92;
+        }
+
+        #pi-user-badge {
+            display: inline-block;
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #fff;
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .section-card {
+            background: var(--white);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .section-card h2 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: var(--pi-purple);
+            text-align: center;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .service-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 10px;
+            color: var(--white);
+            gap: 10px;
+        }
+
+        .service-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .service-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .service-sub {
+            font-size: 0.78rem;
+            opacity: 0.92;
+        }
+
+        .pay-btn {
+            background-color: var(--pi-gold);
+            color: #1E1332;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: transform 0.15s;
+        }
+
+        .pay-btn:active {
+            transform: scale(0.96);
+        }
+
+        .bg-health { background-color: var(--teal); }
+        .bg-driving { background-color: #2980B9; }
+        .bg-marriage { background-color: #8E44AD; }
+        .bg-emergency { background-color: #C0392B; }
+        .bg-vip { background-color: #34495E; }
+
+        /* WhatsApp Button */
+        .whatsapp-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background-color: var(--whatsapp-green);
+            color: #FFFFFF;
+            text-decoration: none;
+            padding: 13px 16px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            box-shadow: 0 3px 6px rgba(37, 211, 102, 0.3);
+            transition: transform 0.15s, opacity 0.2s;
+        }
+
+        .whatsapp-btn:hover {
+            opacity: 0.95;
+        }
+
+        .whatsapp-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* AI Chatbot */
+        .chat-container {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            height: 350px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background-color: #ECEFF4;
+            padding: 10px 15px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: var(--pi-purple);
+            border-bottom: 1px solid #DDD;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 82%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .bot-msg {
+            background-color: #F0ECF8;
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .user-msg {
+            background-color: var(--pi-purple);
+            color: var(--white);
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #EEE;
+            background: #FAFAFA;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #CCC;
+            border-radius: 20px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .chat-input-area button {
+            background-color: var(--pi-purple);
+            color: var(--white);
+            border: none;
+            padding: 0 18px;
+            margin-left: 8px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.65);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            z-index: 200;
+        }
+
+        .modal-content {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            color: var(--pi-purple);
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.55;
+            text-align: left;
+        }
+
+        .close-btn {
+            background: var(--pi-purple);
+            color: var(--white);
+            border: none;
+            padding: 9px 22px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Footer & Legal Buttons */
+        footer {
+            text-align: center;
+            padding: 16px 12px 24px;
+            font-size: 0.78rem;
+            color: #666;
+            background: #EAECEF;
+            border-top: 1px solid #DCDFE4;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .legal-btn {
+            background: var(--white);
+            color: var(--pi-purple);
+            border: 1px solid var(--pi-purple);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .legal-btn:hover {
+            background: var(--pi-purple);
+            color: var(--white);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="top-bar">
+            <button class="lang-btn" id="langToggleBtn" onclick="toggleLanguage()">🌐 English</button>
+        </div>
+        <h1 id="appTitle">Mental Health in the Community</h1>
+        <p id="appSubtitle">Ushauri wa Afya ya Akili, Jamii na AI Chatbot</p>
+        <div id="pi-user-badge">Inaunganisha na Pi Network...</div>
+    </header>
+
+    <div class="container">
+        <!-- Huduma Kuu za Washauri & Malipo ya Pi -->
+        <section class="section-card">
+            <h2 id="servicesHeading">Chagua Huduma & Lipa kwa Pi (GCV Rate)</h2>
+            <div class="btn-grid">
+
+                <!-- 1. Washauri wa Kiafya -->
+                <div class="service-card bg-health">
+                    <div class="service-info">
+                        <span class="service-title" id="tHealth">🩺 Washauri wa Kiafya</span>
+                        <span class="service-sub" id="sHealth">Saikolojia, msongo & afya ya akili</span>
+                    </div>
+                    <button class="pay-btn" onclick="payWithPi(0.005, 'health')">
+                        <span class="pay-label">Lipa</span> 0.005 π
+                    </button>
+                </div>
+
+                <!-- 2. Washauri wa Udereva -->
+                <div class="service-card bg-driving">
+                    <div class="service-info">
+                        <span class="service-title" id="tDriving">🚗 Washauri wa Udereva</span>
+                        <span class="service-sub" id="sDriving">Utulivu wa akili & usalama barabarani</span>
+                    </div>
+                    <button class="pay-btn" onclick="payWithPi(0.005, 'driving')">
+                        <span class="pay-label">Lipa</span> 0.005 π
+                    </button>
+                </div>
+
+                <!-- 3. Ushauri wa Watu wa Ndoa -->
+                <div class="service-card bg-marriage">
+                    <div class="service-info">
+                        <span class="service-title" id="tMarriage">💍 Ushauri wa Watu wa Ndoa</span>
+                        <span class="service-sub" id="sMarriage">Mahusiano, mawasiliano & familia</span>
+                    </div>
+                    <button class="pay-btn" onclick="payWithPi(0.005, 'marriage')">
+                        <span class="pay-label">Lipa</span> 0.005 π
+                    </button>
+                </div>
+
+                <!-- 4. Ushauri wa Dharura (Bei ya GCV) -->
+                <div class="service-card bg-emergency">
+                    <div class="service-info">
+                        <span class="service-title" id="tEmergency">🚨 Kikao cha Haraka (Priority)</span>
+                        <span class="service-sub" id="sEmergency">Huduma ya dharura ndani ya dakika 10</span>
+                    </div>
+                    <button class="pay-btn" onclick="payWithPi(0.003, 'emergency')">
+                        <span class="pay-label">Lipa</span> 0.003 π
+                    </button>
+                </div>
+
+                <!-- 5. Kifurushi cha AI VIP (Bei ya GCV) -->
+                <div class="service-card bg-vip">
+                    <div class="service-info">
+                        <span class="service-title" id="tVip">⭐ AI Chatbot VIP (Saa 24)</span>
+                        <span class="service-sub" id="sVip">Uchambuzi wa kina bila kikomo</span>
+                    </div>
+                    <button class="pay-btn" onclick="payWithPi(0.001, 'vip')">
+                        <span class="pay-label">Lipa</span> 0.001 π
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Kitufe cha WhatsApp 0698711607 -->
+        <section class="section-card" style="padding: 12px;">
+            <a class="whatsapp-btn" id="whatsappBtn"
+               href="https://wa.me/255698711607?text=Habari%2C%20nahitaji%20msaada%20kupitia%20Mental%20Health%20in%20the%20Community%20Pi%20App."
+               target="_blank" rel="noopener noreferrer">
+                <span>💬</span>
+                <span id="waText">Wasiliana WhatsApp (0698711607)</span>
+            </a>
+        </section>
+
+        <!-- Sehemu ya AI Chatbot -->
+        <section class="chat-container">
+            <div class="chat-header">
+                <span id="chatHeaderTitle">🤖 Msaidizi wa Afya (AI Chatbot)</span>
+                <span style="font-size: 0.75rem; color: green;">● Online</span>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot-msg" id="welcomeMsg">
+                    Habari Pioneer! Uliza swali lolote kuhusu afya ya akili, msongo wa mawazo, au afya kwa ujumla. Kwa kikao maalum na mtaalamu, chagua huduma hapo juu.
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="user-input" placeholder="Andika swali lako la afya hapa..." onkeypress="handleKeyPress(event)">
+                <button id="sendBtn" onclick="sendMessage()">Tuma</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal ya Taarifa / Kisheria / Malipo -->
+    <div class="modal" id="statusModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Taarifa</h3>
+            <p id="modalDesc">Maelezo</p>
+            <button class="close-btn" id="modalCloseBtn" onclick="closeModal()">Sawa</button>
+        </div>
+    </div>
+
+    <!-- Footer yenye Terms & Conditions, Privacy Policy na About Us -->
+    <footer>
+        <div class="footer-links">
+            <button class="legal-btn" id="btnTerms" onclick="openInfoModal('terms')">Terms & Conditions</button>
+            <button class="legal-btn" id="btnPrivacy" onclick="openInfoModal('privacy')">Privacy Policy</button>
+            <button class="legal-btn" id="btnAbout" onclick="openInfoModal('about')">About Us</button>
+        </div>
+        <div id="copyrightText">&copy; 2026 Mental Health in the Community | Powered by Pi Network</div>
+    </footer>
+
+    <script>
+        const Pi = window.Pi;
+        let currentLang = 'sw'; // 'sw' au 'en'
+        let currentUser = null;
+
+        const translations = {
+            sw: {
+                switchBtn: "🌐 English",
+                title: "Mental Health in the Community",
+                subtitle: "Ushauri wa Afya ya Akili, Jamii na AI Chatbot",
+                servicesHeading: "Chagua Huduma & Lipa kwa Pi (GCV Rate)",
+                tHealth: "🩺 Washauri wa Kiafya",
+                sHealth: "Saikolojia, msongo & afya ya akili",
+                tDriving: "🚗 Washauri wa Udereva",
+                sDriving: "Utulivu wa akili & usalama barabarani",
+                tMarriage: "💍 Ushauri wa Watu wa Ndoa",
+                sMarriage: "Mahusiano, mawasiliano & familia",
+                tEmergency: "🚨 Kikao cha Haraka (Priority)",
+                sEmergency: "Huduma ya dharura ndani ya dakika 10",
+                tVip: "⭐ AI Chatbot VIP (Saa 24)",
+                sVip: "Uchambuzi wa kina bila kikomo",
+                payLabel: "Lipa",
+                waText: "Wasiliana WhatsApp (0698711607)",
+                waUrl: "https://wa.me/255698711607?text=Habari%2C%20nahitaji%20msaada%20kupitia%20Mental%20Health%20in%20the%20Community%20Pi%20App.",
+                chatTitle: "🤖 Msaidizi wa Afya (AI Chatbot)",
+                welcomeMsg: "Habari Pioneer! Uliza swali lolote kuhusu afya ya akili, msongo wa mawazo, au afya kwa ujumla. Kwa kikao maalum na mtaalamu, chagua huduma hapo juu.",
+                placeholder: "Andika swali lako la afya hapa...",
+                sendBtn: "Tuma",
+                closeBtn: "Sawa",
+                btnTerms: "Terms & Conditions",
+                btnPrivacy: "Privacy Policy",
+                btnAbout: "About Us",
+                copyright: "&copy; 2026 Mental Health in the Community | Powered by Pi Network",
+                piConnecting: "Inaunganisha na Pi Network...",
+                piWelcome: (u) => `Karibu, <b>@${u}</b> ✓`,
+                piBrowserOnly: "Fungua ndani ya Pi Browser kulipa",
+                serviceNames: {
+                    health: "Ushauri wa Kiafya",
+                    driving: "Ushauri wa Udereva",
+                    marriage: "Ushauri wa Watu wa Ndoa",
+                    emergency: "Kikao cha Haraka cha Dharura",
+                    vip: "Kifurushi cha AI VIP Saa 24"
+                },
+                info: {
+                    terms: {
+                        title: "Terms & Conditions",
+                        body: "Kwa kutumia programu ya <b>Mental Health in the Community</b>, unakubali kwamba ushauri unaotolewa kupitia AI Chatbot na mifumo yetu ya ushauri ni wa kuelimisha na kusaidia jamii, na haubadilishi uchunguzi wa moja kwa moja wa daktari au mtaalamu wa tiba inapohitajika. Malipo ya Pi yanafanyika kwa hiari kulingana na huduma uliyochagua."
+                    },
+                    privacy: {
+                        title: "Privacy Policy",
+                        body: "Tunaheshimu faragha yako. Taarifa za utambulisho wako wa Pi (kama username) hutumika kwa ajili ya kuunganisha akaunti na kuchakata miamala uliyoidhinisha. Mazungumzo ya ushauri hushughulikiwa kwa usiri, na hatuuzi taarifa binafsi za watumiaji kwa wahusika wengine wasioidhinishwa."
+                    },
+                    about: {
+                        title: "About Us",
+                        body: "<b>Mental Health in the Community</b> ni jukwaa la jamii linalojengwa juu ya mazingira ya Pi Network ili kusaidia afya ya akili, ushauri wa kiafya, usalama na utulivu wa akili kwa madereva, pamoja na ushauri wa mahusiano na ndoa. Kwa msaada wa moja kwa moja, unaweza pia kuwasiliana nasi kupitia WhatsApp: <b>0698711607</b>."
+                    }
+                }
+            },
+            en: {
+                switchBtn: "🌐 Swahili",
+                title: "Mental Health in the Community",
+                subtitle: "Mental Health, Community Counseling & AI Chatbot",
+                servicesHeading: "Choose a Service & Pay with Pi (GCV Rate)",
+                tHealth: "🩺 Health Advisors",
+                sHealth: "Psychology, stress & mental wellness",
+                tDriving: "🚗 Driving Advisors",
+                sDriving: "Road calmness & driving safety",
+                tMarriage: "💍 Marriage Counseling",
+                sMarriage: "Relationships, communication & family",
+                tEmergency: "🚨 Priority Session",
+                sEmergency: "Fast-track support within 10 minutes",
+                tVip: "⭐ AI Chatbot VIP (24 Hours)",
+                sVip: "In-depth guidance without limits",
+                payLabel: "Pay",
+                waText: "Chat on WhatsApp (0698711607)",
+                waUrl: "https://wa.me/255698711607?text=Hello%2C%20I%20need%20support%20via%20Mental%20Health%20in%20the%20Community%20Pi%20App.",
+                chatTitle: "🤖 Health Assistant (AI Chatbot)",
+                welcomeMsg: "Hello Pioneer! Ask any question about mental health, stress, or general wellness. For dedicated guidance, choose a service above.",
+                placeholder: "Type your health question here...",
+                sendBtn: "Send",
+                closeBtn: "OK",
+                btnTerms: "Terms & Conditions",
+                btnPrivacy: "Privacy Policy",
+                btnAbout: "About Us",
+                copyright: "&copy; 2026 Mental Health in the Community | Powered by Pi Network",
+                piConnecting: "Connecting to Pi Network...",
+                piWelcome: (u) => `Welcome, <b>@${u}</b> ✓`,
+                piBrowserOnly: "Open inside Pi Browser to pay",
+                serviceNames: {
+                    health: "Health Advisory",
+                    driving: "Driving Advisory",
+                    marriage: "Marriage Counseling",
+                    emergency: "Priority Session",
+                    vip: "AI Chatbot VIP 24h"
+                },
+                info: {
+                    terms: {
+                        title: "Terms & Conditions",
+                        body: "By using <b>Mental Health in the Community</b>, you acknowledge that guidance provided through the AI Chatbot and advisory options is for community support and general information, and does not replace formal medical or clinical diagnosis when required. Pi payments are initiated voluntarily for the selected service."
+                    },
+                    privacy: {
+                        title: "Privacy Policy",
+                        body: "We respect your privacy. Your Pi profile details (such as username) are used for authentication and processing payments you authorize. Consultation inquiries are handled with care, and we do not sell user personal data to unauthorized third parties."
+                    },
+                    about: {
+                        title: "About Us",
+                        body: "<b>Mental Health in the Community</b> is a community-focused Pi Network app supporting mental well-being, health guidance, road calmness for drivers, and marriage counseling. For direct assistance, you can also reach us on WhatsApp: <b>0698711607</b>."
+                    }
+                }
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'sw' ? 'en' : 'sw';
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const t = translations[currentLang];
+            document.documentElement.lang = currentLang;
+            document.getElementById('langToggleBtn').innerText = t.switchBtn;
+            document.getElementById('appTitle').innerText = t.title;
+            document.getElementById('appSubtitle').innerText = t.subtitle;
+            document.getElementById('servicesHeading').innerText = t.servicesHeading;
+
+            document.getElementById('tHealth').innerText = t.tHealth;
+            document.getElementById('sHealth').innerText = t.sHealth;
+            document.getElementById('tDriving').innerText = t.tDriving;
+            document.getElementById('sDriving').innerText = t.sDriving;
+            document.getElementById('tMarriage').innerText = t.tMarriage;
+            document.getElementById('sMarriage').innerText = t.sMarriage;
+            document.getElementById('tEmergency').innerText = t.tEmergency;
+            document.getElementById('sEmergency').innerText = t.sEmergency;
+            document.getElementById('tVip').innerText = t.tVip;
+            document.getElementById('sVip').innerText = t.sVip;
+
+            document.querySelectorAll('.pay-label').forEach(el => {
+                el.innerText = t.payLabel;
+            });
+
+            document.getElementById('waText').innerText = t.waText;
+            document.getElementById('whatsappBtn').href = t.waUrl;
+
+            document.getElementById('chatHeaderTitle').innerText = t.chatTitle;
+            const welcomeEl = document.getElementById('welcomeMsg');
+            if (welcomeEl) welcomeEl.innerHTML = t.welcomeMsg;
+
+            document.getElementById('user-input').placeholder = t.placeholder;
+            document.getElementById('sendBtn').innerText = t.sendBtn;
+            document.getElementById('modalCloseBtn').innerText = t.closeBtn;
+            document.getElementById('btnTerms').innerText = t.btnTerms;
+            document.getElementById('btnPrivacy').innerText = t.btnPrivacy;
+            document.getElementById('btnAbout').innerText = t.btnAbout;
+            document.getElementById('copyrightText').innerHTML = t.copyright;
+
+            const badge = document.getElementById('pi-user-badge');
+            if (currentUser && currentUser.username) {
+                badge.innerHTML = t.piWelcome(currentUser.username);
+            } else if (!Pi) {
+                badge.innerHTML = t.piBrowserOnly;
+            }
+        }
+
+        // 1. PI NETWORK SDK
+        async function initPi() {
+            const badge = document.getElementById('pi-user-badge');
+            const t = translations[currentLang];
+            badge.innerHTML = t.piConnecting;
+            try {
+                Pi.init({ version: "2.0", sandbox: false });
+                const scopes = ['username', 'payments'];
+                function onIncompletePaymentFound(payment) {
+                    console.log("Incomplete payment:", payment);
+                }
+                const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+                currentUser = auth.user;
+                badge.innerHTML = translations[currentLang].piWelcome(auth.user.username);
+            } catch (error) {
+                console.error("Pi SDK Error:", error);
+                badge.innerHTML = translations[currentLang].piBrowserOnly;
+            }
+        }
+
+        window.onload = () => {
+            applyLanguage();
+            initPi();
+        };
+
+        // 2. PI PAYMENT
+        function payWithPi(amount, serviceKey) {
+            const serviceLabel = translations[currentLang].serviceNames[serviceKey] || serviceKey;
+            if (!Pi) {
+                showModal(
+                    currentLang === 'sw' ? "Hitilafu" : "Notice",
+                    currentLang === 'sw'
+                        ? "Tafadhali fungua app hii ndani ya Pi Browser ili kufanya malipo ya Pi."
+                        : "Please open this app inside the Pi Browser to complete Pi payments."
+                );
+                return;
+            }
+
+            const paymentData = {
+                amount: amount,
+                memo: `${serviceLabel} - Mental Health in the Community`,
+                metadata: { service: serviceKey, gcv_tier: true }
+            };
+
+            const paymentCallbacks = {
+                onReadyForServerApproval: function(paymentId) {
+                    console.log("Ready for server approval:", paymentId);
+                    showModal(
+                        currentLang === 'sw' ? "Malipo Yameanzishwa (" + amount + " π)" : "Payment Initiated (" + amount + " π)",
+                        currentLang === 'sw'
+                            ? "Ombi la <b>" + serviceLabel + "</b> limetumwa kwenye Pi Wallet yako. Unganisha Backend API (mfano Vercel) ili kukamilisha uthibitisho wa seva."
+                            : "Your request for <b>" + serviceLabel + "</b> has been sent to your Pi Wallet. Connect a Backend API (e.g. Vercel) to complete server approval."
+                    );
+                },
+                onReadyForServerCompletion: function(paymentId, txid) {
+                    console.log("Payment completed! TxID:", txid);
+                    showModal(
+                        currentLang === 'sw' ? "Malipo Yamefanikiwa! 🎉" : "Payment Successful! 🎉",
+                        currentLang === 'sw'
+                            ? "Asante! Umelipia <b>" + amount + " π</b> kwa ajili ya <b>" + serviceLabel + "</b>."
+                            : "Thank you! You paid <b>" + amount + " π</b> for <b>" + serviceLabel + "</b>."
+                    );
+                },
+                onCancel: function(paymentId) {
+                    console.log("Payment cancelled:", paymentId);
+                    showModal(
+                        currentLang === 'sw' ? "Malipo Yameghairiwa" : "Payment Cancelled",
+                        currentLang === 'sw' ? "Umeghairi muamala wa " + serviceLabel + "." : "You cancelled the transaction for " + serviceLabel + "."
+                    );
+                },
+                onError: function(error, payment) {
+                    console.error("Payment error:", error);
+                    showModal(
+                        currentLang === 'sw' ? "Hitilafu ya Malipo" : "Payment Error",
+                        currentLang === 'sw'
+                            ? "Imeshindikana kuanzisha malipo. Hakikisha uko ndani ya Pi Browser."
+                            : "Unable to initiate payment. Please ensure you are inside Pi Browser."
+                    );
+                }
+            };
+
+            try {
+                Pi.createPayment(paymentData, paymentCallbacks);
+            } catch (err) {
+                showModal(
+                    currentLang === 'sw' ? "Hitilafu" : "Error",
+                    currentLang === 'sw' ? "Hakikisha umefungua app hii kwenye Pi Browser." : "Please open this app inside Pi Browser."
+                );
+            }
+        }
+
+        function openInfoModal(section) {
+            const item = translations[currentLang].info[section];
+            if (item) {
+                showModal(item.title, item.body);
+            }
+        }
+
+        function showModal(title, description) {
+            document.getElementById('modalTitle').innerHTML = title;
+            document.getElementById('modalDesc').innerHTML = description;
+            document.getElementById('statusModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('statusModal').style.display = 'none';
+        }
+
+        // 3. AI CHATBOT
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const inputField = document.getElementById('user-input');
+            const text = inputField.value.trim();
+            if (!text) return;
+
+            appendMessage(text, 'user-msg');
+            inputField.value = '';
+
+            const loadingId = 'loading-' + Date.now();
+            appendMessage(currentLang === 'sw' ? "Inachakata jibu la kiafya..." : "Processing health response...", 'bot-msg', loadingId);
+
+            setTimeout(() => {
+                const loadingEl = document.getElementById(loadingId);
+                if (loadingEl) loadingEl.remove();
+
+                const reply = generateLocalHealthResponse(text);
+                appendMessage(reply, 'bot-msg');
+            }, 800);
+        }
+
+        function appendMessage(text, className, id = null) {
+            const chatBox = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${className}`;
+            if (id) msgDiv.id = id;
+            msgDiv.innerHTML = text;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function generateLocalHealthResponse(query) {
+            const q = query.toLowerCase();
+            if (currentLang === 'en') {
+                if (q.includes('stress') || q.includes('anxiety') || q.includes('mind')) {
+                    return "Stress and mental fatigue affect both mind and body. Try slow deep breathing, rest well, or tap <b>Pay 0.005 π</b> under Health Advisors.";
+                } else if (q.includes('marriage') || q.includes('spouse') || q.includes('relationship')) {
+                    return "Healthy marriages rely on respectful communication and active listening. Tap <b>Pay 0.005 π</b> under Marriage Counseling for dedicated guidance.";
+                } else if (q.includes('drive') || q.includes('driving') || q.includes('road')) {
+                    return "Calm focus prevents road incidents. Avoid driving when exhausted or angry, and check Driving Advisors above.";
+                }
+                return "Thank you for asking about '" + query + "'. For deeper guidance, select a service above or chat with us on WhatsApp at <b>0698711607</b>.";
+            } else {
+                if (q.includes('msongo') || q.includes('stress') || q.includes('mawazo')) {
+                    return "Msongo wa mawazo ukizidi huathiri afya ya mwili na akili. Pumzika, vuta pumzi ndefu, au bofya <b>Lipa 0.005 π</b> kwenye Washauri wa Kiafya.";
+                } else if (q.includes('ndoa') || q.includes('mke') || q.includes('mume')) {
+                    return "Mawasiliano yenye staha na kusikilizana ni msingi wa ndoa yenye afya. Unaweza kuchagua <b>Lipa 0.005 π</b> kwenye Ushauri wa Watu wa Ndoa.";
+                } else if (q.includes('dereva') || q.includes('gari') || q.includes('barabara')) {
+                    return "Utulivu wa akili barabarani huokoa maisha. Epuka kuendesha ukiwa na hasira au uchovu, na angalia Washauri wa Udereva hapo juu.";
+                }
+                return "Asante kwa swali lako kuhusu: '" + query + "'. Kwa msaada wa moja kwa moja, chagua huduma hapo juu au wasiliana nasi WhatsApp kupitia <b>0698711607</b>.";
+            }
+        }
+    </script>
+</body>
+</html>
