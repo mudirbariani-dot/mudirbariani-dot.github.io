@@ -1,1 +1,24 @@
-
+{
+  "name": "mental-health-in-the-community",
+  "version": "1.0.0",
+  "description": "Mental Health in the Community Pi Network App - Node.js backend and frontend server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "pi-network",
+    "mental-health",
+    "nodejs",
+    "express"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
